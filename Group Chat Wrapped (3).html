@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Group Chat Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EAE0CC;--bubble:#FFFDF7;--sent:#CFEFB3;--wa:#1f6f5c;--ink:#111;--tomato:#F0452D;--sun:#F5E027;--cobalt:#1D4ED8;--mute:#6b6557;--fd:'Dela Gothic One',Impact,'Arial Black',sans-serif;--fb:'Figtree',system-ui,sans-serif;--fm:'Space Mono',ui-monospace,monospace;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper) radial-gradient(#d9ceb6 1.5px,transparent 1.5px) 0 0/14px 14px;color:#1d1d1b;font:400 16px/1.45 var(--fb);-webkit-font-smoothing:antialiased}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.slot{opacity:1!important}}
+.wrap{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--wa);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header b{font-weight:700;font-size:16px}header small{display:block;font:400 11px var(--fm);opacity:.85}
+header button{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:99px;padding:4px 12px;font:500 13px var(--fb);cursor:pointer}
+#ms{flex:1;padding:14px;display:flex;flex-direction:column;gap:10px}
+#ms>*{scroll-margin-bottom:120px}
+.b{max-width:88%;padding:9px 13px 5px;border-radius:14px 14px 14px 4px;background:var(--bubble);animation:pop .35s ease both;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:var(--sent);border-radius:14px 14px 4px 14px}
+.wide{max-width:100%;width:100%}
+.ts{font:400 11px var(--fm);color:#8a8473;text-align:right;margin-top:2px}
+.ty{display:inline-flex;gap:4px;padding:12px 14px;width:fit-content}
+.ty i{width:7px;height:7px;border-radius:50%;background:#999;animation:dot 1s infinite}.ty i:nth-child(2){animation-delay:.15s}.ty i:nth-child(3){animation-delay:.3s}
+#ch{position:sticky;bottom:0;z-index:5;background:rgba(244,237,220,.97);border-top:1px solid #d9ceb6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;min-height:58px}
+#ch button{border-radius:99px;padding:8px 16px;background:var(--bubble);border:1.5px solid var(--wa);color:var(--wa);font:500 14px var(--fb);cursor:pointer}
+#ch button:hover{background:#e6f3ee}
+button:focus-visible,.av:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.z{position:relative;padding:16px 4px 2px;animation:pop .3s ease both}
+.tp{position:absolute;top:4px;left:30px;width:62px;height:17px;background:rgba(245,224,39,.85);transform:rotate(-5deg);z-index:2}
+.hl{display:inline-block;background:var(--sun);padding:0 12px;transform:rotate(-2deg);animation:slam .55s cubic-bezier(.2,1.3,.4,1) both;max-width:100%}
+.big{font:400 clamp(28px,8.5vw,50px)/1.1 var(--fd);color:var(--ink);overflow-wrap:anywhere}
+.num{display:block;font:400 clamp(60px,18vw,110px)/1 var(--fd);color:var(--tomato);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;animation:slam .55s ease .35s both}
+.st{display:inline-block;border:3px solid var(--cobalt);color:var(--cobalt);padding:3px 10px;font:700 12px var(--fm);animation:stamp .4s ease .9s both;margin-top:6px}
+.pod{display:flex;gap:12px;align-items:flex-end;margin-top:6px;padding-right:12px}
+.slot{flex:1 1 0;min-width:0;opacity:0;animation:rise .5s ease var(--d,0s) both;text-align:center}
+.slot.r1{flex:1.7 1 0;animation-name:slamIn}
+.pol{position:relative;background:#fff;border:3px solid var(--ink);padding:6px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg)}
+.slot:nth-child(2) .pol{transform:rotate(2deg)}.slot:nth-child(3) .pol{transform:rotate(-1deg)}
+.av{display:block;position:relative;width:100%;aspect-ratio:1;border:0;padding:0;margin:0;overflow:hidden;cursor:pointer;background:#f3ecdc}
+.av img{width:100%;height:100%;object-fit:cover;display:none}
+.av.has img{display:block}.av.has .ph{display:none}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--c);background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.06) 6px 7px)}
+.ph b{font:400 clamp(26px,9vw,46px)/1 var(--fd)}.ph small{font:700 11px var(--fm);color:#555;padding:0 4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1}.duo .av{aspect-ratio:auto;height:100%}
+.rk{position:absolute;top:-12px;right:-10px;background:var(--sun);border:2px solid var(--ink);font:700 12px var(--fm);padding:1px 7px;transform:rotate(6deg);z-index:2}
+.you{position:absolute;top:-12px;left:-8px;background:var(--cobalt);color:#fff;font:700 11px var(--fm);padding:1px 7px;transform:rotate(-6deg);z-index:2}
+.nm{font:400 14px/1.15 var(--fd);margin-top:9px;color:var(--ink);overflow-wrap:anywhere}
+.r1 .nm{display:inline-block;background:var(--sun);padding:1px 8px;font-size:16px;transform:rotate(-1.5deg)}
+.vl{font:700 14px var(--fm);margin-top:4px}
+.r1 .vl{font:400 clamp(30px,9vw,46px)/1 var(--fd);color:var(--tomato);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.un{font:400 11px var(--fm);color:var(--mute);display:block}
+.ptl{font:700 15px var(--fb);margin:0 0 4px 2px}
+.mini{background:var(--bubble);border-radius:14px;padding:11px 12px;animation:pop .4s ease var(--d,0s) both}
+.mini h4{margin:0 0 8px;font:700 14px var(--fb)}
+.mini .pod{gap:8px}.mini .pol{padding:4px;box-shadow:3px 3px 0 var(--ink);border-width:2px}
+.mini .nm{font-size:12px;margin-top:6px}.mini .vl{font-size:13px}.mini .r1 .vl{font:700 13px var(--fm);color:inherit;-webkit-text-stroke:0}
+.mini .r1 .nm{font-size:12px;padding:0 5px}.mini .slot,.mini .slot.r1{flex:1 1 0;animation-name:rise}
+.mini .rk{font-size:11px;padding:0 5px;top:-10px;right:-8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--bubble);border:3px solid var(--ink);padding:8px 10px;box-shadow:3px 3px 0 var(--ink);animation:pop .4s ease var(--d,0s) both}
+.tile b{display:block;font:400 34px/1 var(--fd);color:var(--tomato);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}.tile span{font:400 13px/1.3 var(--fb)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart path.ln{fill:none;stroke:var(--tomato);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.mrow{display:flex;justify-content:space-between;gap:4px;font:400 12px var(--fm);color:var(--mute);margin-top:6px}
+.mrow b{display:block;color:#1d1d1b}
+.heat{display:grid;grid-template-columns:2.2em repeat(14,1fr);gap:3px;margin-top:6px}
+.heat span{font:400 10px var(--fm);color:var(--mute);text-align:center;align-self:center;white-space:nowrap;overflow:visible}
+.heat i{aspect-ratio:1;background:var(--tomato);border-radius:2px}
+.poll{margin:6px 0;display:grid;grid-template-columns:18px 1fr auto;gap:2px 8px;align-items:center}
+.poll .rd{width:16px;height:16px;border-radius:50%;border:2px solid var(--wa);background:var(--wa);box-shadow:inset 0 0 0 3px var(--bubble)}
+.poll .bar{transform-origin:left;grid-column:2;height:6px;background:var(--wa);border-radius:3px;animation:grow 1s ease both}
+.poll .v{font:400 12px var(--fm);color:var(--mute);grid-row:1;grid-column:3}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 4px 12px;margin:0 -2px}
+.pc{flex:0 0 78%;min-width:0;scroll-snap-align:start;background:var(--sun);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px;transform:rotate(-1deg)}
+.pc.me{background:var(--tomato);color:#fff}
+.pc .lab{font:700 11px var(--fm)}.pc h3{font:400 24px/1.1 var(--fd);margin:8px 0 6px}.pc p{margin:2px 0;font:500 14px var(--fb)}
+.pc .pol{box-shadow:none;transform:none;border-width:2px;margin-bottom:6px}
+.cb{display:flex;gap:8px;justify-content:flex-end}.cb button{border:1.5px solid var(--ink);background:var(--bubble);border-radius:99px;width:38px;height:34px;font:700 16px var(--fb);cursor:pointer}
+.tl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:6px}
+.tl b{font:700 12px var(--fm);color:var(--tomato);white-space:nowrap}.tl span{font-size:14px}
+.words{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;font-family:var(--fd);margin:6px 0}
+.emo{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.emo div{font:400 12px var(--fm);color:var(--mute)}.emo span{display:block;font-size:34px;line-height:1.1;color:#000}
+.po{position:relative;background:#F2EFE6 radial-gradient(#d8d3c4 1.5px,transparent 1.5px) 0 0/11px 11px;border:3px solid var(--ink);padding:16px;transform:rotate(1deg);animation:pop .5s ease both;box-shadow:5px 5px 0 var(--ink)}
+.po h2{font:400 clamp(28px,8vw,42px)/1.05 var(--fd);margin:0}.po p{margin:4px 0;font:400 13px/1.5 var(--fm)}
+.fw{font:italic 400 12px var(--fb);color:#777;margin:0 0 4px 4px}
+.q{border-left:4px solid var(--cobalt);padding:2px 10px;background:rgba(0,0,0,.04);margin-bottom:4px;font-size:14px}.q b{display:block;color:var(--cobalt);font-size:12px}
+#report{padding:14px 14px 40px;display:none}
+#report h2{font:400 28px/1.1 var(--fd);margin:18px 0 8px}
+.tw{overflow-x:auto;background:var(--bubble);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+table{border-collapse:collapse;width:100%;font:400 13px var(--fm)}
+th,td{padding:6px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bubble);font-weight:700}
+th{font-weight:700;border-bottom:2px solid var(--ink);font-size:12px}
+body.fast *,body.fast *::before,body.fast *::after{animation:none!important;transition:none!important}
+body.fast .slot{opacity:1!important}
+
+#gate{position:fixed;inset:0;z-index:99;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate form{background:var(--bubble);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:24px 20px;max-width:380px;width:100%;transform:rotate(-1deg)}
+#gate small{font:700 11px var(--fm);color:var(--mute);display:block;margin-bottom:8px}
+#gate h2{font:400 clamp(26px,8vw,36px)/1.1 var(--fd);margin:0 0 16px}
+#gate input{width:100%;box-sizing:border-box;font:500 16px var(--fb);padding:12px;border:3px solid var(--ink);background:#fff;margin-bottom:12px}
+#gate button{width:100%;font:400 16px var(--fd);padding:12px;border:3px solid var(--ink);background:var(--sun);cursor:pointer}
+#gate .er{font:700 12px var(--fm);color:var(--tomato);min-height:16px;margin-bottom:8px}
+#gate.no form{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-8px) rotate(-1deg)}60%{transform:translateX(8px) rotate(-1deg)}}
+@keyframes pop{from{transform:translateY(10px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes slam{0%{transform:translateY(-70px) scale(1.35) rotate(3deg);opacity:0}60%{transform:translateY(4px) scale(.98) rotate(-3deg);opacity:1}100%{transform:rotate(-2deg);opacity:1}}
+@keyframes stamp{0%{transform:scale(3) rotate(-18deg);opacity:0}60%{transform:scale(.92) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slamIn{0%{transform:translateY(-60px) scale(1.4);opacity:0}60%{transform:translateY(4px) scale(.97);opacity:1}100%{transform:none;opacity:1}}
+@keyframes grow{from{transform:scaleX(0)}}
+</style></head>
+<body>
+<div id="gate"><form id="gf" autocomplete="off"><small>PRIVATE · THIS IS US</small><h2>Who do we love the most?</h2><input id="gi" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Password" placeholder="Type your answer"><div class="er" id="ge"></div><button type="submit">Let me in</button></form></div>
+<div class="wrap">
+<header><div><b>Wrapped</b><small id="stat">online</small></div><button id="skip" type="button">Skip to report</button></header>
+<main id="ms" aria-live="polite"></main>
+<section id="report" aria-label="Full report"></section>
+<div id="ch"></div>
+</div>
+<input type="file" id="fi" accept="image/*" hidden>
+<script>
+const D={"total": 11133, "span": 309, "first": "2026-02-02", "last": "2026-12-07", "count": {"Sampriti": 2345, "Sanjana": 1934, "Shreyanshi": 2311, "Nishant": 1626, "Monil": 1397, "Vishnu": 1028, "Satvik": 492}, "avg": {"Sampriti": 6.7, "Sanjana": 7.9, "Shreyanshi": 6.5, "Nishant": 6.3, "Monil": 6.1, "Vishnu": 5.1, "Satvik": 6.0}, "daily": [79, 69, 0, 0, 47, 27, 0, 10, 28, 0, 0, 76, 5, 0, 37, 65, 20, 34, 147, 75, 5, 0, 0, 120, 27, 80, 34, 14, 1, 15, 46, 0, 6, 13, 20, 0, 0, 23, 6, 4, 1, 26, 20, 92, 83, 24, 39, 8, 30, 17, 40, 67, 43, 17, 15, 66, 64, 145, 13, 7, 53, 40, 24, 28, 98, 51, 61, 50, 52, 25, 5, 93, 54, 108, 161, 133, 0, 1, 4, 33, 114, 37, 39, 40, 3, 3, 41, 52, 114, 10, 31, 42, 47, 55, 13, 38, 89, 48, 0, 36, 58, 21, 55, 49, 19, 20, 28, 2, 10, 21, 85, 15, 58, 58, 66, 30, 13, 56, 4, 9, 15, 81, 63, 116, 85, 40, 17, 58, 20, 29, 71, 19, 6, 84, 16, 30, 64, 71, 9, 97, 9, 46, 53, 29, 12, 43, 62, 84, 21, 62, 64, 45, 40, 38, 62, 6, 49, 19, 34, 29, 39, 37, 15, 15, 30, 14, 15, 8, 3, 17, 42, 62, 23, 41, 16, 55, 50, 6, 22, 0, 11, 0, 8, 41, 45, 7, 0, 18, 25, 30, 55, 56, 14, 79, 71, 4, 97, 34, 201, 62, 30, 15, 58, 30, 80, 48, 31, 44, 33, 11, 1, 0, 9, 76, 39, 27, 43, 65, 19, 20, 2, 42, 6, 94, 21, 14, 30, 14, 56, 14, 37, 5, 9, 101, 1, 32, 71, 31, 25, 52, 38, 48, 39, 8, 73, 44, 18, 3, 19, 67, 71, 45, 6, 131, 37, 6, 40, 27, 33, 31, 31, 3, 6, 67, 24, 11, 46, 37, 20, 45, 30, 13, 23, 7, 34, 19, 58, 8, 0, 16, 34, 3, 94, 30, 35, 34, 19, 2, 23, 5, 0, 18, 3, 104, 53, 10, 23, 35, 12, 29, 44, 18, 6, 70, 12, 8, 17, 17, 38], "silent": 19, "active": 290, "perday": 36.0, "months": [["2026-02", 985], ["2026-03", 945], ["2026-04", 1423], ["2026-05", 1191], ["2026-06", 1359], ["2026-07", 958], ["2026-08", 1239], ["2026-09", 993], ["2026-10", 1079], ["2026-11", 793], ["2026-12", 168]], "heat": [[18, 10, 1, 3, 0, 1, 1, 14, 15, 80, 45, 112, 100, 79, 96, 103, 86, 115, 129, 72, 87, 49, 58, 32], [18, 6, 0, 0, 3, 0, 0, 1, 15, 43, 51, 58, 143, 153, 109, 121, 122, 112, 278, 184, 71, 46, 73, 55], [11, 6, 1, 1, 0, 1, 1, 0, 14, 52, 101, 97, 129, 101, 244, 201, 52, 154, 186, 146, 128, 83, 66, 137], [11, 0, 4, 1, 1, 0, 0, 1, 13, 54, 60, 156, 79, 78, 47, 61, 137, 141, 109, 101, 119, 114, 70, 41], [6, 7, 2, 0, 2, 0, 4, 4, 16, 40, 137, 226, 162, 127, 289, 129, 115, 189, 171, 109, 88, 57, 64, 46], [19, 14, 3, 39, 10, 7, 32, 16, 12, 45, 84, 129, 173, 182, 96, 78, 53, 61, 50, 92, 95, 85, 49, 80], [84, 20, 49, 1, 8, 1, 4, 7, 2, 18, 51, 143, 160, 121, 81, 61, 172, 72, 99, 69, 39, 64, 10, 25]], "hours": [167, 63, 60, 45, 24, 10, 42, 43, 87, 332, 529, 921, 946, 841, 962, 754, 737, 844, 1022, 773, 627, 498, 390, 416], "wd": [1306, 1662, 1912, 1398, 1990, 1504, 1361], "weekend": 26, "streak": [80, "2026-05-12"], "busiest": [["2026-08-19", 201], ["2026-04-17", 161], ["2026-02-20", 147], ["2026-03-31", 145]], "convs": 339, "starts": {"Sampriti": 60, "Sanjana": 60, "Shreyanshi": 72, "Nishant": 78, "Monil": 44, "Vishnu": 11, "Satvik": 14}, "lasts": {"Sampriti": 73, "Sanjana": 66, "Shreyanshi": 49, "Nishant": 63, "Monil": 46, "Vishnu": 21, "Satvik": 21}, "daylast": {"Sampriti": 64, "Sanjana": 66, "Shreyanshi": 38, "Nishant": 58, "Monil": 31, "Vishnu": 16, "Satvik": 17}, "dayfirst": {"Sampriti": 54, "Sanjana": 44, "Shreyanshi": 69, "Nishant": 61, "Monil": 35, "Vishnu": 17, "Satvik": 10}, "peak10": [63, "2026-08-19 23:10"], "longconv": [129, "2026-10-13 16:38", "22:30"], "emoji_by": {"Sampriti": 710, "Sanjana": 209, "Shreyanshi": 416, "Nishant": 264, "Monil": 55, "Vishnu": 91, "Satvik": 126}, "emoji_top": [["😂", 606], ["🤣", 202], ["😭", 177], ["❤", 169], ["🥲", 87], ["🥹", 78]], "questions": {"Sampriti": 291, "Sanjana": 296, "Shreyanshi": 462, "Nishant": 347, "Monil": 133, "Vishnu": 95, "Satvik": 89}, "media": {"Sampriti": 324, "Sanjana": 58, "Shreyanshi": 258, "Nishant": 119, "Monil": 92, "Vishnu": 104, "Satvik": 25}, "media_total": 980, "bursts": {"Sampriti": 174, "Sanjana": 120, "Shreyanshi": 177, "Nishant": 95, "Monil": 132, "Vishnu": 98, "Satvik": 25}, "pairs": [["Sampriti", "Shreyanshi", 477], ["Shreyanshi", "Nishant", 298], ["Sanjana", "Shreyanshi", 283], ["Sampriti", "Sanjana", 273], ["Sampriti", "Nishant", 253]], "fast": {"Sampriti": 52, "Sanjana": 49, "Shreyanshi": 55, "Nishant": 42, "Monil": 46, "Vishnu": 67, "Satvik": 44}, "replies": {"Sampriti": 1235, "Sanjana": 1069, "Shreyanshi": 1240, "Nishant": 951, "Monil": 713, "Vishnu": 556, "Satvik": 303}, "invites": {"Sampriti": 7, "Sanjana": 31, "Shreyanshi": 10, "Nishant": 18, "Monil": 19, "Vishnu": 5, "Satvik": 3}, "late": {"Sampriti": 11, "Sanjana": 14, "Shreyanshi": 18, "Nishant": 5, "Monil": 8, "Vishnu": 4, "Satvik": 5}, "links": {"Sampriti": 26, "Sanjana": 34, "Shreyanshi": 28, "Nishant": 51, "Monil": 24, "Vishnu": 18, "Satvik": 12}, "excl": {"Sampriti": 8, "Sanjana": 3, "Shreyanshi": 6, "Nishant": 5, "Monil": 0, "Vishnu": 0, "Satvik": 3}, "oneword": {"Sampriti": 17, "Sanjana": 15, "Shreyanshi": 9, "Nishant": 19, "Monil": 16, "Vishnu": 18, "Satvik": 21}, "longest": {"Sampriti": 99, "Sanjana": 95, "Shreyanshi": 56, "Nishant": 99, "Monil": 95, "Vishnu": 67, "Satvik": 38}, "plan": {"invites": 93, "coming": 198, "omw": 92, "late": 46, "maps": 59, "sunday": 76, "monday": 21, "saturday": 54, "time": [["8pm", 13], ["7pm", 11], ["1pm", 9]], "bhai": 147}, "topics": {"Work and office": {"Sampriti": 72, "Sanjana": 77, "Shreyanshi": 87, "Nishant": 62, "Monil": 41, "Vishnu": 10, "Satvik": 15}, "Food and eating": {"Sampriti": 68, "Sanjana": 100, "Shreyanshi": 68, "Nishant": 49, "Monil": 58, "Vishnu": 28, "Satvik": 24}, "Flats and housing": {"Sampriti": 61, "Sanjana": 63, "Shreyanshi": 67, "Nishant": 31, "Monil": 41, "Vishnu": 19, "Satvik": 17}, "Travel and bookings": {"Sampriti": 45, "Sanjana": 53, "Shreyanshi": 49, "Nishant": 38, "Monil": 36, "Vishnu": 17, "Satvik": 14}, "Parties and gigs": {"Sampriti": 66, "Sanjana": 39, "Shreyanshi": 35, "Nishant": 30, "Monil": 37, "Vishnu": 12, "Satvik": 11}, "India and home": {"Sampriti": 52, "Sanjana": 60, "Shreyanshi": 66, "Nishant": 36, "Monil": 26, "Vishnu": 17, "Satvik": 16}, "Transport": {"Sampriti": 20, "Sanjana": 23, "Shreyanshi": 15, "Nishant": 37, "Monil": 11, "Vishnu": 13, "Satvik": 4}, "Movies and shows": {"Sampriti": 29, "Sanjana": 35, "Shreyanshi": 25, "Nishant": 28, "Monil": 27, "Vishnu": 21, "Satvik": 6}, "Sport and gym": {"Sampriti": 19, "Sanjana": 24, "Shreyanshi": 31, "Nishant": 37, "Monil": 15, "Vishnu": 10, "Satvik": 6}, "Money": {"Sampriti": 22, "Sanjana": 26, "Shreyanshi": 18, "Nishant": 8, "Monil": 16, "Vishnu": 3, "Satvik": 3}, "Games": {"Sampriti": 11, "Sanjana": 31, "Shreyanshi": 24, "Nishant": 11, "Monil": 12, "Vishnu": 4, "Satvik": 14}}, "topic_tot": {"Work and office": 364, "Food and eating": 395, "Flats and housing": 299, "Travel and bookings": 252, "Parties and gigs": 230, "India and home": 273, "Transport": 123, "Movies and shows": 171, "Sport and gym": 142, "Money": 96, "Games": 107}, "topic_months": {"Work and office": [29, 31, 41, 47, 42, 26, 48, 31, 43, 23, 3], "Food and eating": [38, 43, 52, 42, 55, 26, 24, 43, 41, 24, 7], "Flats and housing": [32, 15, 18, 31, 69, 27, 44, 19, 16, 27, 1], "Travel and bookings": [21, 24, 21, 37, 21, 20, 47, 25, 23, 13, 0], "Parties and gigs": [15, 17, 17, 29, 27, 27, 38, 22, 16, 21, 1], "India and home": [15, 11, 21, 30, 68, 38, 32, 15, 13, 29, 1], "Transport": [7, 8, 26, 13, 6, 8, 15, 14, 16, 8, 2], "Movies and shows": [11, 38, 15, 14, 19, 15, 13, 21, 8, 15, 2], "Sport and gym": [26, 5, 12, 17, 11, 14, 21, 21, 13, 2, 0], "Money": [1, 8, 15, 9, 19, 7, 17, 11, 5, 3, 1], "Games": [19, 4, 7, 29, 6, 8, 4, 1, 15, 10, 4]}, "words": [["time", 244], ["think", 236], ["haan", 230], ["come", 212], ["guys", 203], ["want", 165], ["good", 148], ["free", 133], ["today", 132], ["day", 131], ["know", 128], ["coming", 121], ["something", 112], ["people", 109]], "haha_by": {"Sampriti": 6, "Sanjana": 0, "Shreyanshi": 13, "Nishant": 1, "Monil": 17, "Vishnu": 0, "Satvik": 0}, "hinglish": 11, "deleted": 46, "hourpeak": 18, "early": 541};
+const P=['Sampriti','Sanjana','Shreyanshi','Nishant','Monil','Vishnu','Satvik'];
+const COL={Sampriti:'#F0452D',Sanjana:'#1D4ED8',Shreyanshi:'#C99A00',Nishant:'#1B9A63',Monil:'#D6498F',Vishnu:'#E07B1F',Satvik:'#2A9FD6'};
+const INI={Sampriti:'Sp',Sanjana:'Sj',Shreyanshi:'Sh',Nishant:'N',Monil:'M',Vishnu:'V',Satvik:'Sk'};
+const $=s=>document.querySelector(s);
+const ms=$('#ms'),ch=$('#ch'),stat=$('#stat'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let me=null,run=0,FAST=false,skipped=false;
+const fmt=n=>Number(n).toLocaleString('en-GB');
+const clock=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+async function sl(t){const r=run;if(!FAST)await new Promise(f=>setTimeout(f,RM?20:t));if(r!==run)throw 'cancel'}
+const photos={};
+P.forEach(p=>{try{const v=localStorage.getItem('wrapped-photo-'+p);if(v)photos[p]=v}catch(e){}});
+function apply(el){const p=el.dataset.p,u=photos[p]||'',img=el.querySelector('img');if(u){img.src=u;el.classList.add('has')}else{img.removeAttribute('src');el.classList.remove('has')}}
+function refresh(){document.querySelectorAll('.av').forEach(apply)}
+function av(p){return `<button type="button" class="av" data-p="${p}" style="--c:${COL[p]}" aria-label="Add a photo of ${p}"><img alt="${p}"><span class="ph"><b>${INI[p]}</b><small>add photo</small></span></button>`}
+function hydrate(r){r.querySelectorAll('.av').forEach(apply);r.querySelectorAll('[data-to]').forEach(e=>count(e))}
+P.forEach(p=>{if(photos[p])return;const i=new Image();i.onload=()=>{photos[p]=i.src;refresh()};i.src='photos/'+p.toLowerCase()+'.jpeg'});
+function count(e){const to=+e.dataset.to,dec=+(e.dataset.dec||0),del=+(e.dataset.delay||0)*1000,dur=RM?1:1100;if(FAST){e.textContent=dec?to.toFixed(dec):fmt(to);return}let t0=null;e.textContent=(0).toFixed(dec);setTimeout(()=>{function f(n){if(!t0)t0=n;const k=Math.min(1,(n-t0)/dur),v=to*(1-Math.pow(1-k,3));e.textContent=dec?v.toFixed(dec):fmt(Math.round(v));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)},del)}
+function add(h,c){const d=document.createElement('div');d.className=c;d.innerHTML=h;ms.appendChild(d);hydrate(d);if(!FAST)d.scrollIntoView({block:'end',behavior:RM?'auto':'smooth'});return d}
+async function bot(t,w=650){if(FAST)return add(t+`<div class="ts">${clock()}</div>`,'b');stat.textContent='typing...';const y=add('<i></i><i></i><i></i>','b ty');await sl(w);y.remove();stat.textContent='online';return add(t+`<div class="ts">${clock()}</div>`,'b')}
+function user(t){add(esc(t)+`<div class="ts">${clock()} &#10003;&#10003;</div>`,'b u')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function chips(a){if(FAST){const pk=a.find(x=>x[0]==='Show my persona'&&me)||a.find(x=>x[0]==='See the full report')||a.find(x=>x[0]!=='Start over'&&x[0]!=='Show my persona');if(pk){play(pk[1]);return}FAST=false;if(skipped&&!me)a=[['Show my persona',async()=>{await bot('Who am I talking to?',600);chips(P.map(p=>[p,()=>{me=p;return b8()}]))}]].concat(a)}ch.innerHTML='';a.forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{ch.innerHTML='';if(l!=='Start over')user(l);play(f)};ch.appendChild(b)});ch.firstChild&&ch.firstChild.focus({preventScroll:true})}
+function play(f){f().catch(e=>{if(e!=='cancel')console.error(e)})}
+function rankRows(o){const a=P.map(n=>[n,o[n]||0]).sort((x,y)=>y[1]-x[1]);let r=0,pv=null;return a.map((x,i)=>{if(x[1]!==pv){r=i+1;pv=x[1]}return{n:[x[0]],v:x[1],r}})}
+const top3=o=>rankRows(o).filter(x=>x.r<=3&&x.v>0);
+const ord=r=>r===1?'1st':r===2?'2nd':'3rd';
+const moodRank=r=>r===1?'funny':r===2?'serious':'angry';
+function slot(x,fm,mood,d,unit,big){const m=mood||moodRank(x.r);const two=x.n.length===2;const ph=two?`<div class="duo">${av(x.n[0])}${av(x.n[1])}</div>`:av(x.n[0]);const isMe=me&&x.n.includes(me);const val=big&&x.r===1?`<span class="vl"><span data-to="${x.v}" data-dec="${(fm&&fm.dec)||0}" data-delay="${d+.3}">0</span></span>`:`<div class="vl">${fm?fm.f(x.v):fmt(x.v)}</div>`;return `<div class="slot r${x.r}" style="--d:${d}s"><div class="pol">${isMe?'<span class="you">you</span>':''}<span class="rk">${ord(x.r)}</span>${ph}</div><div class="nm">${x.n.join(' to ')}</div>${val}${unit&&(big&&x.r===1)?`<span class="un">${unit}</span>`:''}</div>`}
+function pod(rows,o={}){const n=rows.length;return `<div class="pod">${rows.map((x,i)=>slot(x,o.fm,o.mood,(n-1-i)*(o.mini?.35:.9)+(o.base||0)+(x.r===1&&!o.mini?.5:0),o.unit,!o.mini)).join('')}</div>`}
+function bigPod(title,obj,o={}){return `<div class="z"><div class="tp"></div><div class="ptl">${title}</div>${pod(top3(obj),o)}</div>`}
+const asc=o=>{const a=P.map(n=>[n,o[n]||0]).sort((x,y)=>x[1]-y[1]);let r=0,pv=null;return a.map((x,i)=>{if(x[1]!==pv){r=i+1;pv=x[1]}return{n:[x[0]],v:x[1],r}}).filter(x=>x.r<=3)};
+function mini(title,obj,o={},d=0){return `<div class="mini" style="--d:${d}s"><h4>${title}</h4>${pod(o.asc?asc(obj):top3(obj),Object.assign({mini:1,base:d+.2},o))}</div>`}
+function youLine(obj,what){if(!me)return '';const r=rankRows(obj).find(x=>x.n[0]===me);return r.r<=3?`That is you, ${ord(r.r)}.`:`You are ${r.r}th ${what}, with ${fmt(r.v)}.`}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const dim=(o,k)=>o[k];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const fdl=s=>{const d=new Date(s+'T12:00:00');return d.getDate()+' '+MON[d.getMonth()]};
+const fds=s=>{const d=new Date(s+'T12:00:00');return d.getDate()+' '+MON[d.getMonth()].slice(0,3)};
+const mshort=k=>MON[+k.slice(5)-1].slice(0,3);
+const first=Object.entries(D.count).sort((a,b)=>b[1]-a[1]);
+const TOPS=Object.entries(D.topic_tot).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+function start(){run++;FAST=false;skipped=false;document.body.classList.remove('fast');ms.innerHTML='';ch.innerHTML='';document.getElementById('report').style.display='none';
+add('Hi. This is your group chat, wrapped.','b');add('Who am I talking to?'+`<div class="ts">${clock()}</div>`,'b');
+chips(P.map(p=>[p,()=>b1(p)]).concat([['Just looking',()=>b1(null)]]))}
+async function b1(p){me=p&&p!=='Just looking'?p:null;
+const rng=`${fdl(D.first)} to ${fdl(D.last)}`;
+await bot(me?`Hey ${me}. 7 people. 1 chat. ${rng}.`:`7 people. 1 chat. ${rng}.`,800);
+await bot('Here is how loud you all were.',650);
+add(`<div class="tp"></div><span class="hl"><span class="big">MESSAGES</span></span><span class="num" data-to="${D.total}">0</span><span class="st">ABOUT ${Math.round(D.perday)} A DAY</span>`,'z');await sl(2000);
+await bot(`${D.span} days, and only ${D.silent} of them passed in silence.`,800);
+chips([['How did the months go?',b2]])}
+async function b2(){await bot('Every day of it, as one line.',600);
+const d=D.daily,n=d.length,sm=d.map((_,i)=>{let s=0,c=0;for(let j=i-3;j<=i+3;j++)if(j>=0&&j<n){s+=d[j];c++}return s/c}),mx=Math.max(...sm)*1.05,X=i=>i/(n-1)*1000,Y=v=>196-v/mx*190;
+const path=sm.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');const pk=d.indexOf(Math.max(...d));const lab=fds(D.busiest[0][0])+': '+D.busiest[0][1];
+const tx=X(pk)>700?X(pk)-12:X(pk)+14,anc=X(pk)>700?'end':'start';
+const mm=D.months,mmx=Math.max(...mm.slice(0,-1).map(x=>x[1]));
+const el=add(`<div class="chart"><svg viewBox="0 0 1000 210" role="img" aria-label="Messages per day from ${fdl(D.first)} to ${fdl(D.last)}, peaking on ${fdl(D.busiest[0][0])}"><path class="ln" d="${path}"/><circle cx="${X(pk)}" cy="${Y(sm[pk])}" r="7" fill="#111"/><text x="${tx}" y="${Y(sm[pk])+5}" text-anchor="${anc}" font-size="26" font-family="Space Mono" fill="#111">${lab}</text></svg><div style="display:flex;gap:3px;align-items:flex-end;height:64px;margin-top:8px">${mm.map(x=>`<div style="flex:1;text-align:center;font:400 10px var(--fm);color:var(--mute)"><div style="background:${x===mm[mm.length-1]?'#c9bfa8':'var(--tomato)'};height:${Math.max(4,x[1]/mmx*44)}px;margin-bottom:2px"></div>${mshort(x[0])}</div>`).join('')}</div></div>`,'b wide');
+const L=el.querySelector('path.ln'),len=L.getTotalLength();L.style.strokeDasharray=len;L.style.strokeDashoffset=len;L.getBoundingClientRect();if(!RM&&!FAST){L.style.transition='stroke-dashoffset 3s ease-out';L.style.strokeDashoffset=0}else L.style.strokeDashoffset=0;
+await sl(3200);
+const full=mm.slice(0,-1),hi=full.reduce((a,b)=>b[1]>a[1]?b:a),lo=full.reduce((a,b)=>b[1]<a[1]?b:a);
+await bot(`${MON[+hi[0].slice(5)-1]} was the loudest month with ${fmt(hi[1])} messages, ${MON[+lo[0].slice(5)-1]} the quietest full month with ${fmt(lo[1])}. The longest streak: ${D.streak[0]} days in a row, from ${fdl(D.streak[1])}.`,900);
+chips([['What was the biggest day?',b3]])}
+async function b3(){await bot('Drumroll.',900);
+add(`<div class="tp"></div><span class="hl"><span class="big">${fdl(D.busiest[0][0]).toUpperCase()}</span></span><span class="num" data-to="${D.busiest[0][1]}" data-delay=".4">0</span><span class="st">MESSAGES IN ONE DAY</span>`,'z');await sl(2300);
+await bot(`${D.peak10[0]} of them landed inside ten minutes, starting at ${D.peak10[1].slice(11)}.`,900);
+await bot(`Runner-up: ${fdl(D.busiest[1][0])} with ${D.busiest[1][1]}. The longest single conversation ran ${D.longconv[0]} messages on ${fdl(D.longconv[1].slice(0,10))}, from ${D.longconv[1].slice(11)} to ${D.longconv[2]}.`,900);
+chips([['When is everyone awake?',b4]])}
+async function b4(){await bot(`The chat never fully sleeps: ${D.hours[0]} messages are stamped in the midnight hour, and ${D.early} before 9am.`,800);
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],mx=Math.max(...D.heat.flat());let h='<span></span>';for(let i=0;i<24;i++)h+=`<span>${i%3===0?i:''}</span>`;
+D.heat.forEach((r,i)=>{h+=`<span>${days[i]}</span>`;r.forEach((v,j)=>h+=`<i style="opacity:${(.07+.93*Math.pow(v/mx,.8)).toFixed(2)}" title="${days[i]} ${j}:00, ${v} messages"></i>`)});
+add(`<div class="ptl">Messages by weekday and hour</div><div class="heat" style="grid-template-columns:2.2em repeat(24,1fr);gap:2px">${h}</div>`,'b wide');await sl(900);
+const wd=D.wd,hi=wd.indexOf(Math.max(...wd)),lo=wd.indexOf(Math.min(...wd)),ph=D.hourpeak;
+await bot(`Peak hour: ${ph>12?ph-12:ph}${ph>=12?'pm':'am'}, with ${fmt(D.hours[ph])} messages. ${DOW[hi]} is loudest (${fmt(wd[hi])}), ${DOW[lo]} quietest (${fmt(wd[lo])}), and ${D.weekend}% of messages land on weekends.`,900);
+chips([['Who talked the most?',b5]])}
+async function b5(){await bot('Now the people. Top 3 by messages sent.',700);
+add(bigPod('Most messages sent',D.count,{unit:'messages'}),'wide');await sl(3500);
+const yl=youLine(D.count,'by messages');if(yl)await bot(yl,500);
+const mxc=first[0][1],pc=Math.round(mxc/D.total*100);
+await bot(`${first[0][0]} sent ${pc}% of everything, and ${first[1][0]} was just ${first[0][1]-first[1][1]} messages behind. Everyone, in voice notes:`,900);
+add(rankRows(D.count).map(x=>`<div class="mrow" style="align-items:center;margin:4px 0"><span style="width:84px;color:${COL[x.n[0]]};font-weight:700">${x.n[0]}</span><span style="flex:1"><span style="display:block;height:14px;background:${COL[x.n[0]]};width:${x.v/mxc*100}%;transform-origin:left;clip-path:polygon(0 0,100% 6%,98% 100%,0 94%);animation:grow 1s ease both"></span></span><span>${fmt(x.v)}</span></div>`).join(''),'b wide');
+chips([['Who starts conversations?',b6]])}
+async function b6(){await bot(`${D.convs} conversations, counted after any six-hour silence. Who opened them?`,800);
+add(bigPod('Opened the most conversations',D.starts,{unit:'conversations'}),'wide');await sl(3500);
+await bot('And who sends the first message of the day?',700);
+add(bigPod('First message of the day',D.dayfirst,{unit:'days'}),'wide');await sl(3500);
+await bot('Last word of the day?',700);
+add(bigPod('Last message of the day',D.daylast,{unit:'days'}),'wide');await sl(3500);
+chips([['Who talks to whom?',b7]])}
+async function b7(){await bot('Counting every time one person answers another within two minutes, in either direction:',900);
+const rows=[];let r=0,pv=null;D.pairs.forEach((x,i)=>{if(x[2]!==pv){r=i+1;pv=x[2]}if(r<=3)rows.push({n:[x[0],x[1]],v:x[2],r})});
+add(`<div class="z"><div class="tp"></div><div class="ptl">Most back-and-forth</div>${pod(rows,{unit:'quick answers'})}</div>`,'wide');await sl(3500);
+const f=Object.entries(D.fast).sort((a,b)=>b[1]-a[1])[0];
+await bot(`Replies are quick: ${f[0]} answers within the same minute ${f[1]}% of the time, the highest in the group.`,900);
+chips([['What was it all about?',b9]])}
+const PER={Sampriti:['The Megaphone',()=>[`${fmt(D.count.Sampriti)} messages, the most`,`${D.emoji_by.Sampriti} emoji, the most`,`${D.media.Sampriti} photos, videos and stickers`]],Sanjana:['The Social Secretary',()=>[`${D.invites.Sanjana} invites, the most`,`${D.avg.Sanjana} words per message, the longest`,`${D.daylast.Sanjana} last words of the day`]],Shreyanshi:['The Interrogator',()=>[`${D.questions.Shreyanshi} questions, the most`,`${D.bursts.Shreyanshi} burst texts, the most`,`${D.late.Shreyanshi} messages about running late`]],Nishant:['The Opener',()=>[`${D.starts.Nishant} conversations opened, the most`,`${D.links.Nishant} links dropped, the most`,`${D.dayfirst.Nishant} first messages of the day`]],Monil:['The Deadpan',()=>[`${D.emoji_by.Monil} emoji, the fewest`,`${D.excl.Monil} exclamation marks per 100`,`types out "haha" ${D.haha_by.Monil} times, the most`]],Vishnu:['The Instant Replier',()=>[`${D.fast.Vishnu}% of replies in the same minute`,`${D.avg.Vishnu} words per message, the shortest`,`${D.excl.Vishnu} exclamation marks per 100`]],Satvik:['The Cameo',()=>[`${D.count.Satvik} messages`,`${D.oneword.Satvik}% of messages are one word`,`${D.longest.Satvik} words in his longest message`]]};
+async function b8(){const p=me;await bot(`${p}, one last thing. Your persona.`,900);
+add(`<div class="pc me" style="max-width:100%;transform:rotate(-1deg)"><div class="lab">YOUR PERSONA</div><div class="pol" style="width:62%;margin:8px 0 6px">${av(p)}</div><h3>${PER[p][0].toUpperCase()}</h3><b style="font:700 13px var(--fm)">${p}</b>${PER[p][1]().map(t=>`<p>${t}</p>`).join('')}</div>`,'wide');await sl(1500);
+chips([['See the full report',b15],['Start over',()=>{start();return Promise.resolve()}]])}
+async function b9(){await bot('Top 5 topics, by messages that mention them.',700);
+const mx=D.topic_tot[TOPS[0]];
+add(`<div class="ptl">What was the chat about?</div>`+TOPS.map((t,i)=>`<div class="poll"><span class="rd"></span><span>${t}</span><span class="v">${D.topic_tot[t]}</span><span class="bar" style="width:${D.topic_tot[t]/mx*100}%;animation-delay:${.2+i*.15}s"></span></div>`).join('')+`<div class="ts">${clock()}</div>`,'b wide');await sl(1800);
+const sp=TOPS.map(t=>{const a=D.topic_months[t].slice(0,-1),mean=a.reduce((x,y)=>x+y,0)/a.length,v=Math.max(...a);return{t,m:D.months[a.indexOf(v)][0],v,r:v/mean}}).sort((a,b)=>b.r-a.r);
+await bot(`${sp[0].t} spiked in ${MON[+sp[0].m.slice(5)-1]} with ${sp[0].v} messages, and ${sp[1].t.toLowerCase()} in ${MON[+sp[1].m.slice(5)-1]} with ${sp[1].v}.`,1000);
+await bot('And who owns each topic? Top 3 for all five.',700);
+add(TOPS.map((t,i)=>mini(t,D.topics[t],{},i*1.4)).join(''),'wide');ms.lastChild.style.cssText='display:grid;gap:10px';await sl(7200);
+chips([['Show me the big moments',b10]])}
+async function b10(){await bot('The moments the chat remembers.',700);
+const ev=[['2 Feb','The export starts: the group is renamed SIC, Shreyanshi\'s Inner Circle.'],['20 Feb','147 messages in a day, planning a night out with more friends.'],['25 Feb','Escape Hunt on Oxford Street gets the vote.'],['17 Apr','The river-walk day: 161 messages, the second busiest of all.'],['18 Apr','Regent\'s Park picnic, plus a poll for Monil\'s party.'],['23 Apr','"Happy journey" to Monil and Vishnu.'],['1 May','Poker and mafia night proposed at Shreyanshi\'s.'],['5 Jun','Everyone is asked to post a story for Monil\'s show.'],['19 Aug','The loudest day: 201 messages.'],['23 Aug','Sampriti starts planning her 29th birthday.'],['25 Aug','Monil lands a Free Fringe slot.'],['3-6 Sep','Nishant is shopping and prepping for the wedding.'],['12 Oct','Nishant\'s wedding invite goes out.'],['13 Oct','The longest single conversation: 129 messages.'],['27 Oct','The Diwali party, with a slot Sanjana booked on 14 Oct.'],['11 Nov','Chennai and Pondicherry plans before the wedding in Mahabalipuram.'],['28 Nov','Roller Nation: Nishant reveals the surprise, 7pm sharp.']];
+add(`<div class="ptl">Pinned</div><div class="tl">${ev.map(e=>`<b>${e[0]}</b><span>${e[1]}</span>`).join('')}</div>`,'b wide');await sl(900);
+chips([['What did we actually say?',b11]])}
+async function b11(){await bot('Most-used words, with names and filler removed.',700);
+const W=D.words.slice(0,12),wm=W[0][1];
+add(`<div class="words">${W.map(w=>`<span style="font-size:${18+22*Math.pow(w[1]/wm,1.8)}px;color:${w[1]>wm*.7?'#F0452D':'#111'}" title="${w[1]}">${w[0]}</span>`).join('')}</div><div class="emo">${D.emoji_top.slice(0,5).map(e=>`<div><span>${e[0]}</span>${fmt(e[1])}</div>`).join('')}</div><div class="ts">${clock()}</div>`,'b wide');await sl(900);
+const lf=D.emoji_top.filter(e=>e[0]==='😂'||e[0]==='🤣').reduce((a,b)=>a+b[1],0);
+await bot(`"Bhai" showed up ${D.plan.bhai} times and about ${D.hinglish}% of messages mix in Hindi. The laugh of the chat is the crying-laughing face: ${fmt(lf)} times with its twin.`,1000);
+add(bigPod('Most emoji sent',D.emoji_by,{unit:'emoji'}),'wide');await sl(3500);
+const hh=Object.entries(D.haha_by).sort((a,b)=>b[1]-a[1])[0],le=Object.entries(D.emoji_by).sort((a,b)=>a[1]-b[1])[0];
+await bot(`${le[0]} sent just ${le[1]} emoji, the fewest, and ${hh[0]} types out "haha" the most, ${hh[1]} times.`,800);
+chips([['How do plans get made?',b12]])}
+async function b12(){await bot('Every plan, as numbers.',600);
+const q=D.plan;const T=[[q.invites,'"anyone want to..." messages'],[q.coming,'"coming" messages'],[q.omw,'"on my way" and "leaving" messages'],[q.late,'"late" messages'],[q.maps,'Google Maps pins'],[q.sunday,`mentions of Sunday, against ${q.monday} for Monday`]];
+add(`<div class="grid">${T.map((t,i)=>`<div class="tile" style="--d:${i*.15}s"><b>${fmt(t[0])}</b><span>${t[1]}</span></div>`).join('')}</div>`,'wide');await sl(1800);
+await bot(`The most-named time is ${q.time[0][0]}. Who sends the invites, and who is always almost there?`,900);
+add(mini('Sent the most invites',D.invites,{},0)+mini('Running late the most',D.late,{},1.4),'wide');ms.lastChild.style.cssText='display:grid;gap:10px';await sl(3500);
+chips([['Rest of the awards',b13]])}
+async function b13(){await bot('Rapid-fire awards. Top 3 each.',700);
+const A=[['Asked the most questions',D.questions,{}],['Most photos, videos and stickers sent',D.media,{}],['Most burst texts, 3 or more in a row',D.bursts,{}],['Quickest to reply, share of replies in the same minute',D.fast,{fm:{f:v=>v+'%'}}],['Most links dropped',D.links,{}],['Longest messages, words on average',D.avg,{fm:{f:v=>v.toFixed(1),dec:1}}],['The deadpan award: shortest messages, words on average',D.avg,{asc:1,fm:{f:v=>v.toFixed(1),dec:1}}],['Most exclamation marks per 100 messages',D.excl,{}]];
+add(A.map((a,i)=>mini(a[0],a[1],a[2],i*1.3)).join(''),'wide');ms.lastChild.style.cssText='display:grid;gap:10px';await sl(10200);
+chips([['Show me the poster',b14]])}
+function posterHTML(){const tt=TOPS[0],op=rankRows(D.starts)[0];return `<div class="fw">Forwarded</div><div class="po"><h2>THIS IS US</h2><p>${fdl(D.first)} to ${fdl(D.last)} 2026</p><p>${fmt(D.total)} messages / 7 people / ${D.streak[0]}-day streak</p><p>Loudest day: ${fdl(D.busiest[0][0])}, ${D.busiest[0][1]} messages</p><p>Top talker: ${first[0][0]}, ${fmt(first[0][1])}</p><p>Top opener: ${op.n[0]}, ${op.v}</p><p>Top topic: ${tt.toLowerCase()}, ${D.topic_tot[tt]}</p><p style="margin-top:10px;font:700 15px/1.3 var(--fd)">GROUP PERSONA: THE PLANNING COMMITTEE</p></div>`}
+const quoteHTML=`<div class="q"><b>Monil</b>Wrapped is a great concept</div>Seen by 7<div class="ts">13:46 &#10003;&#10003;</div>`;
+const endChips=()=>chips(me?[['Show my persona',b8]]:[['Show my persona',async()=>{await bot('Who am I talking to?',600);chips(P.map(p=>[p,()=>{me=p;return b8()}]))}],['See the full report',b15],['Start over',()=>{start();return Promise.resolve()}]]);
+async function b14(){await bot('That is the year so far. One card for the screenshot.',800);
+add(posterHTML(),'wide');await sl(1500);
+await bot('And the message that started all this, on 7 December:',900);
+add(quoteHTML,'b');await sl(700);endChips()}
+async function skipToEnd(){run++;FAST=true;skipped=true;document.body.classList.add('fast');ms.innerHTML='';ch.innerHTML='';document.getElementById('report').style.display='none';add('Hi. This is your group chat, wrapped.','b');await b1(me)}
+async function b15(){await bot('Everything, in one table.',600);buildReport();if(FAST)window.scrollTo({top:0,behavior:'auto'});else document.getElementById('report').scrollIntoView({behavior:RM?'auto':'smooth'});chips([['Start over',()=>{start();return Promise.resolve()}]])}
+function buildReport(){const R=document.getElementById('report');R.style.display='block';
+const cols=[['Messages',D.count],['Opens',D.starts],['First of day',D.dayfirst],['Last of day',D.daylast],['Emoji',D.emoji_by],['Questions',D.questions],['Media',D.media],['Bursts',D.bursts],['Fast reply %',D.fast],['Invites',D.invites],['Late',D.late],['Links',D.links],['Avg words',D.avg]];
+const shade=(v,mx)=>`background:rgba(240,69,45,${(.05+.5*v/(mx||1)).toFixed(2)})`;
+let t=`<div class="tw"><table><tr><th>Person</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>`+P.map(p=>`<tr><td style="color:${COL[p]}">${p}</td>${cols.map(c=>{const mx=Math.max(...P.map(q=>c[1][q]));return `<td style="${shade(c[1][p],mx)}">${c[0]==='Avg words'?c[1][p].toFixed(1):fmt(c[1][p])}</td>`}).join('')}</tr>`).join('')+'</table></div>';
+const tn=Object.keys(D.topics);
+let t2=`<div class="tw"><table><tr><th>Topic</th><th>Total</th>${P.map(p=>`<th>${p}</th>`).join('')}</tr>`+tn.map(k=>{const mx=Math.max(...P.map(p=>D.topics[k][p]));return `<tr><td>${k}</td><td>${D.topic_tot[k]}</td>${P.map(p=>`<td style="${shade(D.topics[k][p],mx)}">${D.topics[k][p]}</td>`).join('')}</tr>`}).join('')+'</table></div>';
+R.innerHTML=`<h2>Full report</h2><p>${fmt(D.total)} messages, ${D.span} days, ${D.active} active days, ${D.convs} conversations, ${D.silent} silent days, ${D.streak[0]}-day streak. Shading is per column; darker means more. Media counts photos, videos and stickers together.</p>${t}<h2>Topics by person</h2><p>Topic counts come from keyword matching, so treat them as close, not exact.</p>${t2}`}
+const fi=$('#fi');let cp=null;
+document.addEventListener('click',e=>{const a=e.target.closest('.av');if(a){cp=a.dataset.p;fi.value='';fi.click()}});
+fi.onchange=()=>{const f=fi.files[0];if(!f||!cp)return;const rd=new FileReader(),p=cp;rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.85);photos[p]=u;try{localStorage.setItem('wrapped-photo-'+p,u)}catch(e){}refresh()};im.src=rd.result};rd.readAsDataURL(f)};
+$('#skip').onclick=()=>play(skipToEnd);
+const H=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const OK='kugojgv4zo',gate=document.getElementById('gate');
+function unlock(){gate.style.display='none';try{sessionStorage.setItem('wu','1')}catch(e){}start()}
+let un=false;try{un=sessionStorage.getItem('wu')==='1'}catch(e){}
+if(un){gate.style.display='none';start()}else{
+document.getElementById('gf').onsubmit=e=>{e.preventDefault();const v=document.getElementById('gi').value.trim().toLowerCase();if(H(v)===OK)unlock();else{document.getElementById('ge').textContent='Nope. Try again.';gate.classList.remove('no');void gate.offsetWidth;gate.classList.add('no')}};
+setTimeout(()=>{try{document.getElementById('gi').focus()}catch(e){}},50)}
+
+</script></body></html>
