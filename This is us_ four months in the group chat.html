@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>This is us: four months in the group chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F0E0C;--paper:#EDE6D6;--brass:#B08D57;--mute:#8a8374;--rule:#2b2823;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.6 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:Fraunces,Georgia,serif}
+section{padding:16vh 8vw;border-top:1px solid var(--rule);position:relative}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:300;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.6vw,56px);line-height:1.1;max-width:15em}
+p.note{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(19px,2vw,24px);line-height:1.5;color:var(--paper);max-width:32em;margin:28px 0 0}
+.mute{color:var(--mute)}.brass{color:var(--brass)}
+.tn{font-variant-numeric:tabular-nums}
+/* hero */
+.hero{min-height:100svh;padding-top:12vh;padding-bottom:0;display:flex;flex-direction:column;border-top:0}
+.hero .title{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:300;font-size:clamp(22px,2.4vw,30px);color:var(--brass);margin:0}
+.big{font-family:Fraunces,Georgia,serif;font-weight:300;font-size:clamp(96px,22vw,300px);line-height:.9;letter-spacing:-.04em;margin:3vh 0 0;font-variant-numeric:tabular-nums}
+.hero .sub{font-size:clamp(17px,1.8vw,21px);max-width:30em;margin:2vh 0 0;color:var(--paper)}
+.chart{position:relative;margin:auto -8vw 0;height:34vh;min-height:200px;padding-bottom:36px}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+#line{fill:none;stroke:var(--brass);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.months{position:absolute;left:0;right:0;bottom:8px;height:20px;font-size:13px;color:var(--mute)}
+.months span{position:absolute;transform:translateX(6px)}
+.peak{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--paper);opacity:0;transition:opacity .6s 3.2s}
+.peaklbl{position:absolute;font-size:13px;color:var(--paper);opacity:0;transition:opacity .6s 3.4s;white-space:nowrap}
+.go .peak,.go .peaklbl{opacity:1}
+.tip{position:absolute;pointer-events:none;font-size:13px;background:var(--paper);color:var(--ink);padding:3px 8px;border-radius:2px;opacity:0;transform:translate(-50%,-140%);white-space:nowrap}
+/* bars */
+.rows{margin-top:48px;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:7.5em 1fr 8.5em;gap:16px;align-items:center}
+.row .bar{height:10px;background:transparent}
+.row .bar i{display:block;height:100%;width:0;background:var(--brass);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.row .v small{color:var(--mute);margin-left:.6em;font-size:14px}
+.in .row .bar i{width:var(--w)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6vw}
+.two h3{font:400 17px "Instrument Sans",sans-serif;color:var(--mute);margin:48px 0 0}
+.two .rows{margin-top:18px}.two .row{grid-template-columns:6.5em 1fr 2.5em}
+/* heat */
+.heat{margin-top:56px;display:grid;grid-template-columns:3em repeat(14,1fr);gap:4px;max-width:900px}
+.heat b{font-weight:400;font-size:13px;color:var(--mute);align-self:center}
+.heat .hh{text-align:center;align-self:end}
+.cell{aspect-ratio:1;background:var(--brass);opacity:0;border-radius:2px;transition:opacity 1s}
+.in .cell{opacity:var(--o)}
+/* numbers */
+.num{font-family:Fraunces,Georgia,serif;font-weight:300;font-size:clamp(90px,18vw,220px);line-height:.95;letter-spacing:-.04em;margin:40px 0 0}
+.words{margin-top:48px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;font-family:Fraunces,Georgia,serif;font-weight:300}
+.words span{line-height:1.15}
+.sig{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 40px}
+.sig div{padding:10px 0;border-top:1px solid var(--rule)}
+.sig b{font-weight:500}
+.emo{margin-top:56px;display:flex;flex-wrap:wrap;gap:12px 44px;align-items:flex-end}
+.emo div{font-size:14px;color:var(--mute)}
+.emo span{display:block;line-height:1;margin-bottom:8px;color:var(--paper)}
+.awards{margin-top:56px}
+.awards div{display:grid;grid-template-columns:minmax(9em,14em) 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--rule);align-items:baseline}
+.awards div:last-child{border-bottom:1px solid var(--rule)}
+.awards em{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:300;font-style:normal}
+.arch{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:36px 24px}
+.arch .n{font-family:Fraunces,Georgia,serif;font-weight:300;font-size:56px;line-height:1}
+.arch .l{color:var(--mute);font-size:15px;margin-top:6px}
+.end{text-align:left;padding-bottom:22vh}
+@media(max-width:640px){.row{grid-template-columns:5.6em 1fr 6.6em;gap:10px}.two{grid-template-columns:1fr}.awards div{grid-template-columns:1fr;gap:2px}.row .v small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;transition-delay:0s!important}}
+a:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+</style></head><body>
+<section class="hero" id="hero"><div class="wrap" style="width:100%">
+<p class="title">This is us</p>
+<div class="big" id="count">0</div>
+<p class="sub">messages between 6 August and 7 December 2026, from seven people who were rarely quiet for more than a night.</p></div>
+<div class="chart" id="chart"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path id="line" d=""/></svg>
+<div class="peak" id="peak"></div><div class="peaklbl" id="peaklbl">19 August, 197 messages</div><div class="months" id="months"></div><div class="tip" id="tip"></div></div>
+</section>
+
+<section id="voices"><div class="wrap">
+<h2>Seven voices, not quite equal in volume</h2>
+<div class="rows" id="vrows"></div>
+<p class="note">Sampruthvi sent a fifth of everything. Satvik sent 158 messages, and still never went missing. Message length barely varies, between 5.8 and 7.7 words each.</p>
+</div></section>
+
+<section id="rhythm"><div class="wrap">
+<h2>The chat wakes at ten and peaks around six in the evening</h2>
+<div class="heat" id="heat"></div>
+<p class="note">Nothing in this export is stamped before 10:00. Wednesday is the loudest day with 759 messages, Thursday the quietest with 438.</p>
+</div></section>
+
+<section id="peakday"><div class="wrap">
+<h2>The busiest day</h2>
+<div class="num">197</div>
+<p class="note">messages on 19 August. A trip was being booked by lunchtime and a Wembley gig was being picked apart by midnight. The runner-up, 13 October, reached 130.</p>
+<p class="note mute">Only 4 of the 124 days passed in silence, and the longest quiet stretch lasted just under two days.</p>
+</div></section>
+
+<section id="turns"><div class="wrap">
+<h2>Who opens the conversation, and who closes it</h2>
+<div class="two"><div><h3>Opens (after six quiet hours)</h3><div class="rows" id="opens"></div></div><div><h3>Gets the last word</h3><div class="rows" id="closes"></div></div></div>
+<p class="note">132 conversations in four months. Nishant started 37 of them. Replies come fast: for every one of you the median wait is one to two minutes.</p>
+</div></section>
+
+<section id="lang"><div class="wrap">
+<h2>What the group actually says</h2>
+<div class="words" id="words"></div>
+<div class="sig" id="sig"></div>
+<div class="emo" id="emo"></div>
+<p class="note">Sampruthvi alone sent 337 emoji. Mo sent 21 and is the only one who still types out haha, six times.</p>
+</div></section>
+
+<section id="rest"><div class="wrap">
+<h2>The rest of the archive</h2>
+<div class="arch" id="arch"></div>
+<div class="awards" id="awards"></div>
+</div></section>
+
+<section class="end"><div class="wrap">
+<p class="note" style="font-size:clamp(24px,3vw,36px);max-width:20em">The last message in the export, from Mo: “Wrapped is a great concept.”</p>
+</div></section>
+
+<script>
+const D={"total": 3904, "daily": [7, 0, 18, 25, 26, 55, 55, 12, 71, 64, 2, 96, 34, 197, 58, 30, 13, 57, 29, 79, 48, 31, 41, 33, 11, 1, 0, 9, 74, 37, 21, 29, 54, 18, 19, 2, 42, 6, 91, 21, 14, 20, 13, 54, 14, 37, 2, 3, 101, 1, 32, 71, 30, 25, 51, 38, 41, 36, 8, 72, 27, 16, 3, 19, 63, 62, 23, 6, 130, 37, 6, 38, 24, 33, 31, 27, 3, 6, 67, 22, 10, 46, 26, 19, 45, 29, 4, 17, 8, 28, 19, 58, 7, 0, 16, 26, 2, 94, 30, 35, 34, 19, 2, 22, 5, 0, 18, 1, 103, 49, 10, 23, 27, 12, 28, 44, 18, 6, 69, 8, 4, 14, 14, 33], "heat": [[7, 51, 29, 34, 54, 27, 62, 39, 53, 43, 53, 25, 13, 10], [8, 7, 45, 28, 26, 45, 16, 32, 114, 85, 30, 18, 56, 11], [12, 23, 36, 32, 117, 64, 27, 50, 86, 63, 31, 51, 52, 115], [22, 12, 33, 26, 26, 11, 64, 65, 23, 37, 47, 29, 29, 14], [61, 15, 54, 52, 32, 81, 68, 86, 42, 62, 29, 22, 12, 0], [40, 21, 33, 57, 35, 33, 18, 23, 14, 22, 33, 54, 23, 31], [36, 81, 85, 91, 56, 23, 79, 41, 44, 51, 13, 21, 3, 9]], "count": {"Sampruthvi": 803, "Sanjana": 763, "Shreyanshi": 723, "Nishant": 604, "Mo": 456, "Vishnu": 397, "Satvik": 158}, "avg": {"Mo": 5.9, "Nishant": 6.6, "Sampruthvi": 7.7, "Sanjana": 7.4, "Satvik": 6.0, "Shreyanshi": 7.5, "Vishnu": 5.8}, "starts": {"Nishant": 37, "Sanjana": 29, "Sampruthvi": 18, "Shreyanshi": 18, "Mo": 17, "Vishnu": 7, "Satvik": 6}, "lasts": {"Sanjana": 34, "Sampruthvi": 34, "Nishant": 21, "Shreyanshi": 18, "Mo": 12, "Satvik": 10, "Vishnu": 3}, "words": [["time", 98], ["think", 88], ["come", 75], ["haan", 75], ["guys", 73], ["day", 66], ["want", 66], ["people", 63], ["something", 58], ["good", 56], ["today", 56], ["anyone", 53]], "sig": [["Sampruthvi", "bohot and abb"], ["Sanjana", "probably and yea"], ["Shreyanshi", "wanna and lesggoo"], ["Nishant", "evening and doing"], ["Mo", "nhi and fringe"], ["Vishnu", "bro and man"], ["Satvik", "haan and guys"]], "emoji": [["😂", 322, 0], ["😭", 110, 0], ["❤️", 56, 0], ["🥹", 31, 0], ["😮", 31, 0]], "arch": [[111, "photos"], [26, "videos"], [74, "stickers"], [4, "voice notes and audio clips"], [87, "messages with a link"], [23, "messages deleted"]], "awards": [["Asks the most", "Shreyanshi", "with 170 messages containing a question"], ["Quotes the most replies", "Sampruthvi", "334 times"], ["Longest message", "Shreyanshi", "104 words, on 13 October"], ["Sends the most photos", "Sampruthvi", "35 of them"], ["Link dropper", "Sanjana", "25 messages with a link"], ["Shortest messages", "Vishnu", "5.8 words on average"]]};
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-GB');
+const ease=t=>1-Math.pow(1-t,4);
+/* hero count */
+(function(){const el=$('count'),T=D.total,t0=performance.now(),dur=2600;
+function f(now){const k=Math.min(1,(now-t0)/dur);el.textContent=fmt(Math.round(T*ease(k)));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})();
+/* hero line */
+(function(){const d=D.daily,n=d.length,sm=d.map((_,i)=>{let s=0,c=0;for(let j=i-3;j<=i+3;j++)if(j>=0&&j<n){s+=d[j];c++}return s/c});
+const mx=Math.max(...sm)*1.05,X=i=>i/(n-1)*1000,Y=v=>196-(v/mx)*190;
+const path=sm.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+const L=$('line');L.setAttribute('d',path);const len=L.getTotalLength();
+L.style.strokeDasharray=len;L.style.strokeDashoffset=len;L.getBoundingClientRect();
+L.style.transition='stroke-dashoffset 3.4s cubic-bezier(.4,.1,.2,1) .3s';L.style.strokeDashoffset=0;
+const pk=d.indexOf(Math.max(...d)),ch=$('chart'),H=ch.clientHeight-36;
+const px=pk/(n-1)*100,py=(Y(sm[pk])/200)*H;$('peak').style.cssText+=`left:${px}%;top:${py}px`;
+const pl=$('peaklbl');pl.style.left=`calc(${px}% + 14px)`;pl.style.top=(py-10)+'px';setTimeout(()=>ch.classList.add('go'),50);
+const s=new Date(2026,7,6),M=$('months');
+[[8,1],[9,1],[10,1],[11,1]].forEach(([m,dd])=>{const i=Math.round((new Date(2026,m,dd)-s)/864e5);const e=document.createElement('span');e.textContent=['August','September','October','November','December'][m-7];e.style.left=(i/(n-1)*100)+'%';M.appendChild(e)});
+const a=document.createElement('span');a.textContent='August';a.style.left='0';M.prepend(a);
+const tip=$('tip');ch.addEventListener('mousemove',e=>{const r=ch.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1))));
+const dt=new Date(s.getTime()+i*864e5);tip.textContent=dt.toLocaleDateString('en-GB',{day:'numeric',month:'long'})+', '+d[i]+' messages';
+tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(Y(sm[i])/200*H)+'px';tip.style.opacity=1});
+ch.addEventListener('mouseleave',()=>tip.style.opacity=0)})();
+/* bars */
+function rows(id,data,max,extra){const el=$(id);data.forEach(([k,v,x])=>{const r=document.createElement('div');r.className='row';
+r.innerHTML=`<span>${k}</span><div class="bar"><i style="--w:${v/max*100}%"></i></div><span class="v">${fmt(v)}${extra?`<small>${x}</small>`:''}</span>`;el.appendChild(r)})}
+const cnt=Object.entries(D.count);
+rows('vrows',cnt.map(([k,v])=>[k,v,D.avg[k]+' words']),cnt[0][1],true);
+rows('opens',Object.entries(D.starts),37);rows('closes',Object.entries(D.lasts),34);
+/* heat */
+(function(){const el=$('heat'),mx=Math.max(...D.heat.flat()),days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+el.appendChild(document.createElement('b'));
+for(let h=10;h<24;h++){const b=document.createElement('b');b.className='hh';b.textContent=h;el.appendChild(b)}
+D.heat.forEach((row,r)=>{const b=document.createElement('b');b.textContent=days[r];el.appendChild(b);
+row.forEach((v,c)=>{const e=document.createElement('div');e.className='cell';e.style.setProperty('--o',(.06+.94*Math.pow(v/mx,.8)).toFixed(2));
+e.style.transitionDelay=((r+c)*70)+'ms';e.title=days[r]+' '+(c+10)+':00, '+v+' messages';el.appendChild(e)})})})();
+/* language */
+(function(){const W=D.words,mx=W[0][1];W.forEach(([w,v])=>{const s=document.createElement('span');s.textContent=w;s.style.fontSize=(22+34*(v/mx)**1.6)+'px';s.title=v+' times';$('words').appendChild(s)});
+D.sig.forEach(([p,a])=>{const d=document.createElement('div');d.innerHTML=`<b>${p}</b> <span class="mute">leans on</span> ${a}`;$('sig').appendChild(d)});
+D.emoji.forEach(([e,n,s],i)=>{const d=document.createElement('div');d.innerHTML=`<span style="font-size:${i?44:84}px">${e}</span>${fmt(n)}`;$('emo').appendChild(d)});
+D.arch.forEach(([n,l])=>{const d=document.createElement('div');d.innerHTML=`<div class="n">${fmt(n)}</div><div class="l">${l}</div>`;$('arch').appendChild(d)});
+D.awards.forEach(([t,w,d])=>{const e=document.createElement('div');e.innerHTML=`<em>${t}</em><span>${w} <span class="mute">${d}</span></span>`;$('awards').appendChild(e)})})();
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+</script></body></html>
